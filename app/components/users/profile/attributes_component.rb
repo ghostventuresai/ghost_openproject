@@ -42,16 +42,20 @@ module Users
       end
 
       def render?
-        user_is_allowed_to_see_email || @user.visible_custom_field_values.any? { it.value.present? }
+        user_is_allowed_to_see_email || sections_with_fields.any?
       end
 
-      def visible_custom_fields
-        @user
-          .visible_custom_field_values
-          .select { |cv| cv.value.present? }
-          .group_by(&:custom_field)
-          .keys
-          .sort_by(&:name)
+      def sections_with_fields
+        @sections_with_fields ||= begin
+          filled_cf_ids = @user
+            .visible_custom_field_values
+            .select { |cv| cv.value.present? }
+            .map(&:custom_field_id)
+
+          UserCustomFieldSection
+            .with_custom_fields(filled_cf_ids)
+            .map { |section| [section, section.custom_fields] }
+        end
       end
 
       def user_is_allowed_to_see_email
