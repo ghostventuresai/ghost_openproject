@@ -37,6 +37,12 @@ module Pages
             "/admin/settings/user_custom_fields"
           end
 
+          def visit_page(customizable_name)
+            fail "Only User type is expected" unless customizable_name == "Users"
+
+            visit!
+          end
+
           def expect_add_user_attribute_submenu(close: true)
             within_add_menu(close:) do
               expect(page).to have_test_selector("add-user-custom-field-attribute")
