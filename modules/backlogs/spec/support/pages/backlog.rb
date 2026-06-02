@@ -461,6 +461,7 @@ module Pages
         drag_backlogs_item(source: moved_element, target: target_item || inbox, edge: target_item ? :bottom : nil)
       end
       wait_for { work_package.reload.backlog_bucket_id }.to be_nil
+      wait_for { work_package.reload.sprint_id }.to be_nil
     rescue Capybara::Cuprite::ObsoleteNode
       retry
     end
@@ -483,6 +484,7 @@ module Pages
       wait_for_backlogs_turbo_stream do
         drag_backlogs_item(source: moved_element, target: target_element)
       end
+      wait_for { work_package.reload.sprint_id }.to eq(sprint.id)
     rescue Capybara::Cuprite::ObsoleteNode
       retry
     end
@@ -640,8 +642,11 @@ module Pages
         source.native.drag_to(source.native, delay: 0.1)
       end
 
-      clear_pragmatic_dnd_honey_pot
+      # Assert Pragmatic DnD tore down its own honey-pot overlay before we force
+      # a cleanup, so a regression that leaves the overlay stuck is caught here
+      # instead of being masked by the JS removal below.
       expect(page).to have_no_css("[data-pdnd-honey-pot]", wait: 2, visible: :all)
+      clear_pragmatic_dnd_honey_pot
     end
 
     def selenium_drag_backlogs_item(source:, target:, edge: nil)
@@ -661,8 +666,11 @@ module Pages
         .drag_and_drop_by(source.native, target_x - source_x, target_y - source_y)
         .perform
 
-      clear_pragmatic_dnd_honey_pot
+      # Assert Pragmatic DnD tore down its own honey-pot overlay before we force
+      # a cleanup, so a regression that leaves the overlay stuck is caught here
+      # instead of being masked by the JS removal below.
       expect(page).to have_no_css("[data-pdnd-honey-pot]", wait: 2, visible: :all)
+      clear_pragmatic_dnd_honey_pot
     end
 
     def selenium_target_point(rect, edge:)
