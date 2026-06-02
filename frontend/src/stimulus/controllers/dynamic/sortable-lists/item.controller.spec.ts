@@ -670,21 +670,19 @@ describe('Sortable lists item controller', () => {
       expect(preview.querySelector('[data-backlogs--story-target]')).toBeNull();
     });
 
-    it('refreshes the row registrations after Turbo morphing removes dynamic Pragmatic DnD attributes', async () => {
+    it('re-registers the row when refreshed after a Turbo morph drops the Pragmatic DnD attributes', async () => {
       const { row } = renderBacklogsRow();
 
       await nextFrame();
       expect(row.dataset.dropTargetForElement).toEqual('true');
 
       row.removeAttribute('data-drop-target-for-element');
-      row.dispatchEvent(new CustomEvent('turbo:morph-element', {
-        bubbles: true,
-        composed: true,
-        detail: {
-          currentElement: row,
-          newElement: row.cloneNode(true),
-        },
-      }));
+
+      const controller = application.getControllerForElementAndIdentifier(
+        row,
+        'sortable-lists--item',
+      ) as InstanceType<typeof ItemControllerType>;
+      controller.refresh();
 
       expect(row.dataset.dropTargetForElement).toEqual('true');
       expect(vi.mocked(draggable)).toHaveBeenCalledTimes(2);
@@ -692,6 +690,22 @@ describe('Sortable lists item controller', () => {
       expect(vi.mocked(dropTargetForElements).mock.lastCall?.[0]).toEqual(expect.objectContaining({
         element: row,
       }));
+    });
+
+    it('skips refreshing while a drag is in flight', async () => {
+      const { row } = renderBacklogsRow();
+
+      await nextFrame();
+      row.setAttribute('data-dragging', 'source');
+
+      const controller = application.getControllerForElementAndIdentifier(
+        row,
+        'sortable-lists--item',
+      ) as InstanceType<typeof ItemControllerType>;
+      controller.refresh();
+
+      expect(vi.mocked(draggable)).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(dropTargetForElements)).toHaveBeenCalledTimes(1);
     });
   });
 });

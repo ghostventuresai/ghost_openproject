@@ -36,7 +36,7 @@ import { draggable, dropTargetForElements } from '@atlaskit/pragmatic-drag-and-d
 import { setCustomNativeDragPreview } from '@atlaskit/pragmatic-drag-and-drop/element/set-custom-native-drag-preview';
 import { preventUnhandled } from '@atlaskit/pragmatic-drag-and-drop/prevent-unhandled';
 import { Controller } from '@hotwired/stimulus';
-import { attributeTokenList } from 'core-app/shared/helpers/dom-helpers';
+import { attributeTokenList, generateId } from 'core-app/shared/helpers/dom-helpers';
 import { closestInteractiveElement } from 'core-stimulus/helpers/interactive-element-helper';
 import {
   isSortableItemData,
@@ -68,13 +68,12 @@ export default class ItemController extends Controller<HTMLElement> {
   declare readonly handleTarget:HTMLElement;
   declare readonly hasHandleTarget:boolean;
   declare readonly previewTarget:HTMLElement;
+  declare readonly hasPreviewTarget:boolean;
 
   private cleanupFn?:CleanupFn;
   private dropIndicatorElement?:HTMLElement;
   private keyboardDropIndex?:number;
   private keyboardSorting = false;
-  private readonly refreshAfterMorphBound = this.refreshAfterMorph.bind(this);
-  private static nextDescriptionId = 0;
 
   connect() {
     this.cleanupFn = combine(
@@ -82,13 +81,26 @@ export default class ItemController extends Controller<HTMLElement> {
       this.registerHandleKeyboardSorting(),
       this.registerDraggable(),
       this.registerDropTarget(),
-      this.registerTurboMorphRefresh(),
     );
   }
 
   disconnect() {
     this.cleanupFn?.();
     this.cleanupFn = undefined;
+  }
+
+  // Re-run setup after a Turbo morph re-applies the static markup and drops the
+  // Pragmatic DnD attributes/listeners this controller added. The root
+  // sortable-lists controller calls this from a single morph listener. Skip
+  // while an interaction is in flight so an active drag/keyboard sort is not
+  // torn down underneath the user.
+  refresh():void {
+    if (this.keyboardSorting || this.element.hasAttribute('data-dragging')) {
+      return;
+    }
+
+    this.disconnect();
+    this.connect();
   }
 
   private renderDropIndicator(edge:Edge|null) {
@@ -173,6 +185,10 @@ export default class ItemController extends Controller<HTMLElement> {
         this.element.removeAttribute('data-dragging');
       },
       onGenerateDragPreview: ({ nativeSetDragImage }) => {
+        if (!this.hasPreviewTarget) {
+          return;
+        }
+
         setCustomNativeDragPreview({
           nativeSetDragImage,
           render: ({ container }) => this.renderPreview(container),
@@ -464,9 +480,8 @@ export default class ItemController extends Controller<HTMLElement> {
 
   private createHandleDescription():HTMLElement {
     const description = document.createElement('span');
-    const id = ItemController.nextDescriptionId += 1;
 
-    description.id = `sortable-lists-drag-handle-instructions-${id}`;
+    description.id = generateId('sortable-lists-drag-handle-instructions');
     description.classList.add('sr-only');
     description.textContent = this.dragHandleInstructions;
 
@@ -496,20 +511,4 @@ export default class ItemController extends Controller<HTMLElement> {
     return translation === key || translation.startsWith('[missing ') ? fallback : translation;
   }
 
-  private registerTurboMorphRefresh():CleanupFn {
-    document.addEventListener('turbo:morph-element', this.refreshAfterMorphBound);
-
-    return () => {
-      document.removeEventListener('turbo:morph-element', this.refreshAfterMorphBound);
-    };
-  }
-
-  private refreshAfterMorph(event:Event) {
-    if (event.target !== this.element) {
-      return;
-    }
-
-    this.disconnect();
-    this.connect();
-  }
 }

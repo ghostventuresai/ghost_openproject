@@ -49,6 +49,7 @@ import {
   resolveListData,
   resolvePreviousSortableItemId,
   sortableItemKeyboardDropEvent,
+  sortableItemSelector,
   sortableListsMovingAttribute,
   type SortableItemKeyboardDropDetail,
   type SortableItemData,
@@ -87,6 +88,7 @@ export default class SortableListsController extends Controller<HTMLElement> {
   private listCleanupFns = new Map<HTMLElement, CleanupFn>();
   private scrollableCleanupFns = new Map<HTMLElement, CleanupFn>();
   private readonly handleKeyboardDropBound = this.handleKeyboardDrop.bind(this);
+  private readonly handleMorphBound = this.handleMorph.bind(this);
 
   connect():void {
     this.monitorCleanupFn = monitorForElements({
@@ -96,12 +98,14 @@ export default class SortableListsController extends Controller<HTMLElement> {
       },
     });
     this.element.addEventListener(sortableItemKeyboardDropEvent, this.handleKeyboardDropBound);
+    document.addEventListener('turbo:morph-element', this.handleMorphBound);
   }
 
   disconnect():void {
     this.monitorCleanupFn?.();
     this.monitorCleanupFn = undefined;
     this.element.removeEventListener(sortableItemKeyboardDropEvent, this.handleKeyboardDropBound);
+    document.removeEventListener('turbo:morph-element', this.handleMorphBound);
     this.listCleanupFns.forEach((cleanup) => cleanup());
     this.listCleanupFns.clear();
     this.scrollableCleanupFns.forEach((cleanup) => cleanup());
@@ -248,6 +252,20 @@ export default class SortableListsController extends Controller<HTMLElement> {
       previousItemId,
       sourceData,
     });
+  }
+
+  // A Turbo morph can strip the Pragmatic DnD attributes/listeners an item
+  // controller applied to its row. One root-level listener refreshes the
+  // affected item, instead of every item registering its own document listener.
+  private handleMorph(event:Event):void {
+    const target = event.target;
+
+    if (!(target instanceof HTMLElement) || !target.matches(sortableItemSelector) || !this.element.contains(target)) {
+      return;
+    }
+
+    const controller = this.application.getControllerForElementAndIdentifier(target, 'sortable-lists--item');
+    (controller as { refresh?:() => void }|null)?.refresh?.();
   }
 
   private async moveItem({
