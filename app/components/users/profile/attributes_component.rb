@@ -47,10 +47,10 @@ module Users
 
       def sections_with_fields
         @sections_with_fields ||= begin
-          filled_cf_ids = @user
-            .visible_custom_field_values
-            .select { |cv| cv.value.present? }
-            .map(&:custom_field_id)
+          filled_cf_ids = @user.custom_values
+                               .where(custom_field: UserCustomField.visible(User.current))
+                               .where.not(value: [nil, ""])
+                               .select(:custom_field_id)
 
           UserCustomFieldSection
             .with_custom_fields(filled_cf_ids)
