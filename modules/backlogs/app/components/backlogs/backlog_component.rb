@@ -34,17 +34,19 @@ module Backlogs
     include OpTurbo::Streamable
     include CommonHelper
 
-    attr_reader :inbox_work_packages, :buckets, :project, :current_user
+    attr_reader :inbox_work_packages, :buckets, :project, :current_user, :group_by_epic
 
     def initialize(inbox_work_packages:,
                    buckets:,
                    project:,
+                   group_by_epic: false,
                    current_user: User.current)
       super()
 
       @inbox_work_packages = inbox_work_packages
       @buckets = buckets
       @project = project
+      @group_by_epic = group_by_epic
       @current_user = current_user
     end
 
@@ -56,6 +58,12 @@ module Backlogs
 
     def total
       @total ||= inbox_work_packages.count + (buckets&.sum { it.work_packages.size } || 0)
+    end
+
+    # Path that toggles the Scrum Base "group by epic" view on/off.
+    def group_by_epic_toggle_path
+      query = group_by_epic ? {} : { group_by: "epic" }
+      project_backlogs_backlog_path(project, query)
     end
   end
 end

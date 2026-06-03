@@ -43,5 +43,13 @@ module Backlogs
     def story_points
       work_package.story_points || 0
     end
+
+    def editable?
+      User.current.allowed_in_work_package?(:edit_work_packages, work_package)
+    end
+
+    def estimate_path
+      estimate_project_backlogs_work_package_path(work_package.project, work_package)
+    end
   end
 end

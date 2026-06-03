@@ -55,6 +55,24 @@ See COPYRIGHT and LICENSE files for more details.
          spacious: true
        ) %>
 
+    <% if group_by_epic %>
+      <%# Scrum Base group-by-epic: items grouped under their parent ("epic"), with a
+          header row per epic; all stay in the single draggable inbox list. %>
+      <% grouped_work_packages.each do |epic, epic_work_packages| %>
+        <% list.with_item(scheme: :neutral, classes: "op-backlog-epic-group") do %>
+          <span class="op-backlog-epic-group--label"><%= epic ? epic.subject : no_epic_label %></span>
+          <span class="op-backlog-epic-group--count"><%= epic_work_packages.size %></span>
+        <% end %>
+        <% epic_work_packages.each do |work_package| %>
+          <% list.with_work_package_item(
+               work_package:,
+               project:,
+               params: all_backlogs_params,
+               component_klass: Backlogs::WorkPackageCardListItemComponent
+             ) %>
+        <% end %>
+      <% end %>
+    <% else %>
     <% visible_work_packages.each.with_index do |work_package, index| %>
       <% list.with_work_package_item(
            work_package:,
@@ -87,6 +105,7 @@ See COPYRIGHT and LICENSE files for more details.
               ) { show_more_label } %>
         <% end %>
       <% end %>
+    <% end %>
     <% end %>
   <% end %>
 <% end %>
