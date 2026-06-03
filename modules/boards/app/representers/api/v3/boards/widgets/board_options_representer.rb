@@ -40,6 +40,16 @@ module API
                    getter: ->(represented:, **) {
                      represented["filters"]
                    }
+
+          # Per-column WIP (work-in-progress) limit for Scrum Base-style boards.
+          # Stored in the widget options as an integer; nil/absent means no limit.
+          property :wipLimit,
+                   getter: ->(represented:, **) {
+                     represented["wipLimit"]
+                   },
+                   setter: ->(fragment:, represented:, **) {
+                     represented["wipLimit"] = fragment
+                   }
         end
       end
     end

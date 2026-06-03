@@ -58,6 +58,10 @@ export class BoardListMenuComponent {
 
   @Output() onRemove = new EventEmitter<void>();
 
+  @Output() onSetWipLimit = new EventEmitter<void>();
+
+  @Output() onAddStatus = new EventEmitter<void>();
+
   public get menuItems() {
     return async () => {
       const items:OpContextMenuItem[] = [
@@ -70,6 +74,26 @@ export class BoardListMenuComponent {
           },
         },
       ];
+
+      // WIP limit + multi-status mapping are Scrum Base-board capabilities only.
+      if (this.board.actionAttribute === 'scrum_base' && this.canManage) {
+        items.unshift(
+          {
+            linkText: 'Set WIP limit',
+            onClick: () => {
+              this.onSetWipLimit.emit();
+              return true;
+            },
+          },
+          {
+            linkText: 'Add status to column',
+            onClick: () => {
+              this.onAddStatus.emit();
+              return true;
+            },
+          },
+        );
+      }
 
       // Add action specific menu entries
       if (this.board.isAction) {
