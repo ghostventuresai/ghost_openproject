@@ -24,6 +24,6 @@ jobs:
       - name: Install erb_lint
         run: gem install -N erb_lint erblint-github
       - name: Run erb-lint
-        uses: tk0miya/action-erblint@44c5fe3552356fe8bff23f30d534aa4258aa3f7b # v1
+        uses: opf/action-erblint@5f730105d70e4e3968626e081d07ebdda84a5996 # main
         with:
           reporter: github-pr-check
