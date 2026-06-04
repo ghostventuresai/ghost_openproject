@@ -28,7 +28,7 @@
 
 /* eslint-disable @angular-eslint/component-selector, @angular-eslint/no-input-rename */
 
-import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { I18nService } from 'core-app/core/i18n/i18n.service';
 
 type Scheme = 'default' | 'primary' | 'secondary';
@@ -40,12 +40,11 @@ type Scheme = 'default' | 'primary' | 'secondary';
   selector: 'primer-counter-label',
   templateUrl: './counter-label.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class PrimerCounterLabelComponent {
   private readonly I18n = inject(I18nService);
 
-  // The number to be displayed (e.x. # of issues, pull requests).
+  // The number to be displayed (e.g. # of issues, pull requests).
   readonly count = input<number | null>(0);
 
   // Color scheme. One of default | primary | secondary.
@@ -62,23 +61,29 @@ export class PrimerCounterLabelComponent {
   // otherwise the delimited count.
   readonly value = computed(() => {
     const count = this.count();
-    if (count === null) {
+    if (count === null || count === undefined) {
       return ''; // CSS will hide it
     }
-    if (!Number.isFinite(count)) {
+    if (count === Infinity || count === -Infinity) {
       return '∞';
+    }
+    if (Number.isNaN(count)) {
+      return '';
     }
     return this.displayNumber(count);
   });
 
-  // Title attribute, providing the full count as a tooltip.
+  // Title attribute, mirroring the displayed count (including limit capping) as a tooltip.
   readonly titleText = computed(() => {
     const count = this.count();
-    if (count === null) {
+    if (count === null || count === undefined) {
       return 'Not available';
     }
-    if (!Number.isFinite(count)) {
+    if (count === Infinity || count === -Infinity) {
       return 'Infinity';
+    }
+    if (Number.isNaN(count)) {
+      return 'Not available';
     }
     return this.displayNumber(count);
   });
