@@ -1889,6 +1889,14 @@ en:
         row_count: "Number of rows"
         column_count: "Number of columns"
         widgets: "Widgets"
+      group:
+        group_users: "Group users"
+        identity_url: "Identity URL"
+        organizational_unit: "Organizational unit"
+        parent: "Parent group"
+      group_detail:
+        organizational_unit: "Organizational unit"
+        parent: "Parent group"
       journal:
         notes: "Notes"
         cause_type: "Cause type"
@@ -2063,14 +2071,6 @@ en:
         new_password: "New password"
         password_confirmation: "Confirmation"
         consented_at: "Consented at"
-      group:
-        identity_url: "Identity URL"
-        parent: "Parent group"
-        organizational_unit: "Organizational unit"
-        group_users: "Group users"
-      group_detail:
-        parent: "Parent group"
-        organizational_unit: "Organizational unit"
       user_custom_field:
         custom_field_section: Section
       user_preference:
@@ -4576,11 +4576,11 @@ en:
   label_used_in_projects: "Used in projects"
   label_user: "User"
   label_user_and_permission: "Users and permissions"
-  label_user_named: "User %{name}"
   label_user_activity_html: "%{value}'s activity"
   label_user_anonymous: "Anonymous"
   label_user_attributes_plural: "User attributes"
   label_user_menu: "User menu"
+  label_user_named: "User %{name}"
   label_user_new: "New user"
   label_user_plural: "Users"
   label_user_search: "Search for user"
