@@ -29,7 +29,7 @@
 #++
 
 class ProjectCustomFieldSection < CustomFieldSection
-  has_many :custom_fields, -> { order(position_in_custom_field_section: :asc) },
+  has_many :custom_fields,
            class_name: "ProjectCustomField",
            dependent: :destroy,
            foreign_key: :custom_field_section_id,
