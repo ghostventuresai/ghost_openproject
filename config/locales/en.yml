@@ -708,6 +708,8 @@ en:
             gain_role: Will gain role ‘%{new_role}’
             lose_role: Will lose role ‘%{old_role}’
             no_change: No changes
+    multi_value_more:
+      other: "and %{count} more"
     text_add_new_custom_field: >
       To add new custom fields to a project you first need to create them before
       you can add them to this project.
@@ -719,8 +721,6 @@ en:
     reorder_confirmation: "Warning: The current order of available values as well as all unsaved values will be lost. Are you sure you want to continue?"
     placeholder_version_select: "Work package or project selection is required first"
     calculated_field_not_editable: "Non-editable attribute. This value is calculated automatically."
-    multi_value_more:
-      other: "and %{count} more"
     no_role_assigment: "No role assignment"
     instructions:
       is_required:
