@@ -1,0 +1,30 @@
+name: ERB lint
+
+on:
+  pull_request:
+    paths:
+      - '**/*.erb'
+      - '.erb_lint.yml'
+      - '.erb_linters/**'
+
+jobs:
+  erb-lint:
+    name: ERB lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@afeafc3d1ab54a631816aba4c914a0081c12ff2f # v1
+        with:
+          bundler-cache: true
+      - name: Run ERB lint
+        uses: opf/action-erblint@5f730105d70e4e3968626e081d07ebdda84a5996 # main
+        with:
+          reporter: github-pr-check
+          use_bundler: true
