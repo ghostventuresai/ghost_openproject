@@ -42,7 +42,9 @@
           state: @state,
           resource_url: @resource_url,
           token_expires_in_seconds: @token_expires_in_seconds,
-          readonly: @readonly
+          readonly: @readonly,
+          version_journal: @version_journal,
+          version_content_binary: @version_content_binary
         )
       )
     %>
@@ -56,5 +58,5 @@
     %>
   <% end %>
 <% else %>
-  <%= render partial: "classic_show", locals: { document: @document, project: @project, attachments: @attachments } %>
+  <%= render partial: "classic_show", locals: { document: @document, project: @project, attachments: @attachments, version_journal: @version_journal } %>
 <% end %>
